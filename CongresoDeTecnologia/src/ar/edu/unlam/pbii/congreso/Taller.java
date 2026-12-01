@@ -11,6 +11,7 @@ public class Taller extends Actividad {
 
 	@Override
 	public Double getArancel() {
+		
 		return this.valorBase;
 	}
 

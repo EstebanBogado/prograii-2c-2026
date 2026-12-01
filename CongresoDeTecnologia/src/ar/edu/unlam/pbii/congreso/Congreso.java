@@ -1,7 +1,6 @@
 package ar.edu.unlam.pbii.congreso;
 
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 
 public class Congreso {
@@ -15,11 +14,6 @@ public class Congreso {
 
 	public String getNombreCongreso() {
 		return nombreCongreso;
-	}
-
-	public Asistente setAcreditacion(Acreditacion acreditacion) {
-
-		return null;
 	}
 
 	public void registrarAsistente(Asistente asistente) {

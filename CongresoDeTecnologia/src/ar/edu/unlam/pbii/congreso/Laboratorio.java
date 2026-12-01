@@ -3,6 +3,7 @@ package ar.edu.unlam.pbii.congreso;
 public class Laboratorio extends Actividad {
 
 	private Double valorBase;
+	private Double incrementoEquipamiento = 2500.0;
 
 	public Laboratorio(String nombreActividad, Integer cupoActividad, Double valorBase) {
 		super(nombreActividad, cupoActividad);
@@ -11,8 +12,8 @@ public class Laboratorio extends Actividad {
 
 	@Override
 	public Double getArancel() {
-		// TODO Auto-generated method stub
-		return this.valorBase;
+
+		return (this.valorBase + this.incrementoEquipamiento);
 	}
 
 }

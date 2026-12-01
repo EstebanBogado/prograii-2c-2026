@@ -9,7 +9,7 @@ public class Charla extends Actividad {
 
 	@Override
 	public Double getArancel() {
-		// TODO Auto-generated method stub
+
 		return this.valorBase;
 	}
 

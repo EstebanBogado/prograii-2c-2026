@@ -51,7 +51,8 @@ aunque el cupo esté completo.
 • No se puede inscribir a nadie cuando el cupo está completo.
 • Cuando una inscripción no se realiza, la actividad debe quedar exactamente como estaba.
 • Los datos inválidos al crear los objetos (por ejemplo, un DNI vacío, un cupo no positivo o un arancel
-negativo) también deben rechazarse.
+negativo) también deben rechazarse.		Actividad charla = new Charla("Seguridad en la nube", 3);
+
 • Una actividad puede informar cuánto abona un asistente por ella, y cuánto recauda en total (la suma de lo
 que abona cada inscripto).
 • Si cambia la acreditación de un asistente ya inscripto, el cambio debe reflejarse en lo que abona, sin que
