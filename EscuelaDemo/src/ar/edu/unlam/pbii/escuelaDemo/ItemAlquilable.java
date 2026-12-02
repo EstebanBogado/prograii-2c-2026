@@ -13,7 +13,7 @@ public abstract class ItemAlquilable implements Alquilable {
 	@Override
 	public Boolean estaDisponible() {
 		// TODO Auto-generated method stub
-		return disponible = true;
+		return disponible;
 	}
 
 	@Override
