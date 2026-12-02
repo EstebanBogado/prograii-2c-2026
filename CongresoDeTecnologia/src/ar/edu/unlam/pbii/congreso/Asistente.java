@@ -56,17 +56,4 @@ public class Asistente {
 		return Objects.equals(dni, other.dni);
 	}
 
-	public Double getCostoEntrada(Actividad actividad) {
-
-		Double costoEntrada = actividad.getArancel();
-
-		if (getAcreditacion().equals(Acreditacion.ALUMNO))
-			return (costoEntrada * 0.50);
-
-		if (getAcreditacion().equals(Acreditacion.AUSPICIANTE))
-			return 0.0;
-
-		return costoEntrada;
-	}
-
 }

@@ -11,6 +11,7 @@ class CongresoTest {
 	Asistente asistenteRepetido;
 	Asistente asistente3;
 	Asistente asistente4;
+	Asistente asistente5;
 
 	@BeforeEach
 	void setUp() throws Exception {
@@ -19,6 +20,7 @@ class CongresoTest {
 		asistenteRepetido = new Asistente("12345678", "Alberto", "Suárez");
 		asistente3 = new Asistente("23456789", "Ana", "Gómez");
 		asistente4 = new Asistente("11223344", "María", "González");
+		asistente5 = new Asistente("22334455", "Laura", "Giménez");
 
 	}
 
@@ -33,61 +35,163 @@ class CongresoTest {
 		assertEquals(Double.valueOf(6_000.0), taller1.getArancel());
 		assertEquals(Double.valueOf(10_000.0), taller2.getArancel());
 		assertEquals(Double.valueOf(10_500.0), laboratorio.getArancel());
+
 	}
 
 	@Test
-	void queAlCrearDosPersonasConMismoDNISeanLaMismaPersonaAunqueSusNombreDifieran() {
+	void queAlCrearDosPersonasConMismoDNISeanLaMismaPersonaAunqueSusNombreDifieran() throws AsistenteRepetidoException {
 
 		asistente1.setAcreditacion(Acreditacion.GENERAL);
 		asistenteRepetido.setAcreditacion(Acreditacion.AUSPICIANTE);
 		congresoTecnologico.registrarAsistente(asistente1);
-		congresoTecnologico.registrarAsistente(asistenteRepetido);
 
 		assertEquals(Integer.valueOf(1), congresoTecnologico.getCantAsist());
+		assertThrows(AsistenteRepetidoException.class, () -> congresoTecnologico.registrarAsistente(asistenteRepetido));
+
 	}
 
 	@Test
-	void elMontoQueAbonaUnAsistenteConCadaUnaDeLasTresAcreditaciones() {
+	void elMontoQueAbonaUnAsistenteConCadaUnaDeLasTresAcreditaciones() throws AsistenteRepetidoException {
 
 		asistente1.setAcreditacion(Acreditacion.GENERAL);
 		congresoTecnologico.registrarAsistente(asistente1);
 		Actividad laboratorio = new Laboratorio("Hardening de servidores", 2, 8_000.0);
 		Actividad taller1 = new Taller("Git desde cero", 2, 6_000.0);
 
-		assertEquals(Double.valueOf(10_500.0), asistente1.getCostoEntrada(laboratorio));
-		assertEquals(Double.valueOf(6_000.0), asistente1.getCostoEntrada(taller1));
+		assertEquals(Double.valueOf(10_500.0), laboratorio.getCostoEntrada(asistente1.getAcreditacion()));
+		assertEquals(Double.valueOf(6_000.0), taller1.getCostoEntrada(asistente1.getAcreditacion()));
 
 		asistente1.setAcreditacion(Acreditacion.ALUMNO);
-		assertEquals(Double.valueOf(3_000.0), asistente1.getCostoEntrada(taller1));
+		assertEquals(Double.valueOf(3_000.0), taller1.getCostoEntrada(asistente1.getAcreditacion()));
 
 		asistente1.setAcreditacion(Acreditacion.AUSPICIANTE);
-		assertEquals(Double.valueOf(0.0), asistente1.getCostoEntrada(taller1));
+		assertEquals(Double.valueOf(0.0), taller1.getCostoEntrada(asistente1.getAcreditacion()));
+
 	}
 
 	@Test
-	void inscribirParticipantesYQueNoSePuedaExcederElCupoYQueNoInscribaDosPersonasIgualDNI() {
+	void inscribirParticipantesYQueNoSePuedaExcederElCupoYQueNoInscribaDosPersonasIgualDNI()
+			throws AsistenteRepetidoException, CupoCompletoException, AsistenteNoRegistradoException {
 		congresoTecnologico.registrarAsistente(asistente1);
-		congresoTecnologico.registrarAsistente(asistenteRepetido);
 		congresoTecnologico.registrarAsistente(asistente3);
 		congresoTecnologico.registrarAsistente(asistente4);
 
 		Actividad laboratorio = new Laboratorio("Hardening de servidores", 2, 8_000.0);
-		laboratorio.inscribirParticipante(asistente1);
-		laboratorio.inscribirParticipante(asistenteRepetido);
-		laboratorio.inscribirParticipante(asistente3);
-		laboratorio.inscribirParticipante(asistente4);
 
+		congresoTecnologico.inscribirEnActividad(asistente1, laboratorio);
+		congresoTecnologico.inscribirEnActividad(asistente4, laboratorio);
 
-		
-		
 		assertEquals(Integer.valueOf(2), laboratorio.getCantParticipantes());
 
-		
-		laboratorio.setCupoActividad(3);
-		laboratorio.inscribirParticipante(asistente4);
+		assertThrows(CupoCompletoException.class,
+				() -> congresoTecnologico.inscribirEnActividad(asistente3, laboratorio));
 
-		
+		laboratorio.setCupoActividad(3);
+
+		congresoTecnologico.inscribirEnActividad(asistente3, laboratorio);
+
 		assertEquals(Integer.valueOf(3), laboratorio.getCantParticipantes());
+		assertThrows(CupoCompletoException.class,
+				() -> congresoTecnologico.inscribirEnActividad(asistenteRepetido, laboratorio));
+
+		assertThrows(AsistenteRepetidoException.class, () -> congresoTecnologico.registrarAsistente(asistenteRepetido));
+
+		assertThrows(AsistenteNoRegistradoException.class,
+				() -> congresoTecnologico.inscribirEnActividad(asistente5, laboratorio));
+
+	}
+
+	@Test
+	void unAsistenteYaInscriptoCuandoElCupoEstáCompletoNoSeAgrega()
+			throws AsistenteRepetidoException, CupoCompletoException, AsistenteNoRegistradoException {
+		congresoTecnologico.registrarAsistente(asistente1);
+		congresoTecnologico.registrarAsistente(asistente3);
+		congresoTecnologico.registrarAsistente(asistente4);
+
+		Actividad taller = new Taller("Git desde cero", 2, 6_000.0);
+
+		congresoTecnologico.inscribirEnActividad(asistente1, taller);
+		congresoTecnologico.inscribirEnActividad(asistente3, taller);
+
+		assertEquals(Integer.valueOf(2), taller.getCantParticipantes());
+
+		assertEquals(Integer.valueOf(2), taller.getCantParticipantes());
+		assertThrows(AsistenteRepetidoException.class, () -> congresoTecnologico.registrarAsistente(asistenteRepetido));
+		assertThrows(CupoCompletoException.class, () -> congresoTecnologico.inscribirEnActividad(asistente4, taller));
+
+	}
+
+	@Test
+	void unAsistenteInscriptoQueCambiaDeAcreditaciónCambiaLoQueAbonaNoSeDuplicayNoDejaDeEstarInscripto()
+			throws AsistenteRepetidoException, CupoCompletoException, AsistenteNoRegistradoException {
+		congresoTecnologico.registrarAsistente(asistente1);
+		congresoTecnologico.registrarAsistente(asistente3);
+		congresoTecnologico.registrarAsistente(asistente4);
+
+		assertThrows(AsistenteRepetidoException.class, () -> congresoTecnologico.registrarAsistente(asistenteRepetido));
+
+		asistente1.setAcreditacion(Acreditacion.GENERAL);
+		asistente3.setAcreditacion(Acreditacion.ALUMNO);
+		asistenteRepetido.setAcreditacion(Acreditacion.GENERAL);
+		asistente4.setAcreditacion(Acreditacion.ALUMNO);
+
+		Actividad taller = new Taller("Git desde cero", 3, 6_000.0);
+		Actividad laboratorio = new Laboratorio("Hardening de servidores", 2, 8_000.0);
+		Actividad charla = new Charla("Seguridad en la nube", 6);
+
+		congresoTecnologico.inscribirEnActividad(asistente1, taller);
+		congresoTecnologico.inscribirEnActividad(asistente3, taller);
+
+		assertEquals(Double.valueOf(9_000.0), taller.getRacaudaciónActividad());
+
+		congresoTecnologico.inscribirEnActividad(asistente4, taller);
+
+		assertEquals(Double.valueOf(12_000.0), taller.getRacaudaciónActividad());
+		assertThrows(CupoCompletoException.class,
+				() -> congresoTecnologico.inscribirEnActividad(asistenteRepetido, taller));
+
+		congresoTecnologico.inscribirEnActividad(asistente1, laboratorio);
+		congresoTecnologico.inscribirEnActividad(asistente4, laboratorio);
+
+		assertEquals(Double.valueOf(15_750.0), laboratorio.getRacaudaciónActividad());
+		assertEquals(Integer.valueOf(2), laboratorio.getCantParticipantes());
+
+		congresoTecnologico.inscribirEnActividad(asistente1, charla);
+		congresoTecnologico.inscribirEnActividad(asistente3, charla);
+		congresoTecnologico.inscribirEnActividad(asistente4, charla);
+
+		assertEquals(Double.valueOf(0.0), charla.getRacaudaciónActividad());
+		assertThrows(AsistenteRepetidoException.class,
+				() -> congresoTecnologico.inscribirEnActividad(asistenteRepetido, charla));
+		assertEquals(Integer.valueOf(3), charla.getCantParticipantes());
+
+	}
+
+	@Test
+	void alCargarUnAsistenteRepetidoArrojaAsistenteRepetidoException() throws Exception, AsistenteRepetidoException {
+		asistente1.setAcreditacion(Acreditacion.GENERAL);
+		asistenteRepetido.setAcreditacion(Acreditacion.AUSPICIANTE);
+		congresoTecnologico.registrarAsistente(asistente1);
+
+		assertThrows(AsistenteRepetidoException.class, () -> congresoTecnologico.registrarAsistente(asistenteRepetido));
+
+	}
+
+	@Test
+	void alInscribirEnUnaActividadUnAsistenteRepetidoArrojaAsistenteRepetidoException()
+			throws Exception, AsistenteRepetidoException {
+		asistente1.setAcreditacion(Acreditacion.GENERAL);
+		asistenteRepetido.setAcreditacion(Acreditacion.AUSPICIANTE);
+		congresoTecnologico.registrarAsistente(asistente1);
+
+		Actividad laboratorio = new Laboratorio("Hardening de servidores", 2, 8_000.0);
+
+		congresoTecnologico.inscribirEnActividad(asistente1, laboratorio);
+
+		assertThrows(AsistenteRepetidoException.class, () -> congresoTecnologico.registrarAsistente(asistenteRepetido));
+		assertThrows(AsistenteRepetidoException.class,
+				() -> congresoTecnologico.inscribirEnActividad(asistenteRepetido, laboratorio));
+
 	}
 
 }
