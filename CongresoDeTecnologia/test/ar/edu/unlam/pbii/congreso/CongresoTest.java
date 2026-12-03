@@ -194,4 +194,69 @@ class CongresoTest {
 
 	}
 
+	@Test
+	void queNoSePuedaCrearTallerConArancelNuloONegativo() {
+		assertThrows(IllegalArgumentException.class, () -> new Taller("Git desde cero", 2, null));
+		assertThrows(IllegalArgumentException.class, () -> new Taller("Git desde cero", 2, -1.0));
+	}
+
+	@Test
+	void queNoSePuedaCrearLaboratorioConArancelNuloONegativo() {
+		assertThrows(IllegalArgumentException.class, () -> new Laboratorio("Git desde cero", 2, null));
+		assertThrows(IllegalArgumentException.class, () -> new Laboratorio("Git desde cero", 2, -1.0));
+	}
+
+	@Test
+	void validarQueAlCargarUnDNINullArrojeIllegalArgumentException() {
+		assertThrows(IllegalArgumentException.class, () -> new Asistente("", "Juan", "Gómez"));
+		assertThrows(IllegalArgumentException.class, () -> new Asistente(null, "Juan", "Gómez"));
+
+	}
+
+	@Test
+	void eiminarUnAsistenteAUnEventoYQueSeActualiceLaCantidadDeParticipantes()
+			throws AsistenteRepetidoException, CupoCompletoException, AsistenteNoRegistradoException {
+		Actividad charla = new Charla("Seguridad en la nube", 3);
+
+		congresoTecnologico.registrarAsistente(asistente1);
+		congresoTecnologico.registrarAsistente(asistente3);
+		congresoTecnologico.registrarAsistente(asistente4);
+
+		asistente1.setAcreditacion(Acreditacion.GENERAL);
+		asistente3.setAcreditacion(Acreditacion.ALUMNO);
+		asistente4.setAcreditacion(Acreditacion.ALUMNO);
+
+		congresoTecnologico.inscribirEnActividad(asistente1, charla);
+		congresoTecnologico.inscribirEnActividad(asistente3, charla);
+		congresoTecnologico.inscribirEnActividad(asistente4, charla);
+
+		assertEquals(Integer.valueOf(3), charla.getCantParticipantes());
+		congresoTecnologico.borrarParticipante(asistente1, charla);
+		assertEquals(Integer.valueOf(2), charla.getCantParticipantes());
+
+	}
+
+	@Test
+	void alQuererEliminarUnAsistenteNoRegistradoArrojeAsistenteNoRegistradoExceptionYQueNoSeModifiqueLaColeccion()
+			throws AsistenteRepetidoException, CupoCompletoException, AsistenteNoRegistradoException {
+		Actividad charla = new Charla("Seguridad en la nube", 3);
+
+		congresoTecnologico.registrarAsistente(asistente1);
+		congresoTecnologico.registrarAsistente(asistente3);
+		congresoTecnologico.registrarAsistente(asistente4);
+
+		asistente1.setAcreditacion(Acreditacion.GENERAL);
+		asistente3.setAcreditacion(Acreditacion.ALUMNO);
+		asistente4.setAcreditacion(Acreditacion.ALUMNO);
+
+		congresoTecnologico.inscribirEnActividad(asistente1, charla);
+		congresoTecnologico.inscribirEnActividad(asistente3, charla);
+		congresoTecnologico.inscribirEnActividad(asistente4, charla);
+
+		assertEquals(Integer.valueOf(3), charla.getCantParticipantes());
+		assertThrows(AsistenteNoRegistradoException.class,
+				() -> congresoTecnologico.borrarParticipante(asistente5, charla));
+		assertEquals(Integer.valueOf(3), charla.getCantParticipantes());
+
+	}
 }

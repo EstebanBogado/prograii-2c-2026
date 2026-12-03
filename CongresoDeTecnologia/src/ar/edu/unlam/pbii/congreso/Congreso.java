@@ -42,4 +42,12 @@ public class Congreso {
 		}
 		actividad.inscribirParticipante(asistente);
 	}
+	
+	public void borrarParticipante(Asistente asistente, Actividad actividad)
+			throws AsistenteRepetidoException, CupoCompletoException, AsistenteNoRegistradoException {
+		if (!asistentes.contains(asistente)) {
+			throw new AsistenteNoRegistradoException("El asistente no está registrado");
+		}
+		actividad.eliminarParticipante(asistente);
+	}
 }

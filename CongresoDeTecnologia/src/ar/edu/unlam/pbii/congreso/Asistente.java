@@ -10,11 +10,17 @@ public class Asistente {
 	private Acreditacion acreditacion;
 
 	public Asistente(String dni, String nombreAsistente, String apellidoAsistente) {
+		validarDNI(dni);
 		this.dni = dni;
 		this.nombreAsistente = nombreAsistente;
 		this.apellidoAsistente = apellidoAsistente;
 		this.acreditacion = Acreditacion.GENERAL;
 
+	}
+
+	private void validarDNI(String dni) {
+		if (dni == null || dni.isBlank())
+			throw new IllegalArgumentException("");
 	}
 
 	public String getDni() {

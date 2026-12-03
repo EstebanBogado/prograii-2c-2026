@@ -6,6 +6,10 @@ public class Taller extends Actividad {
 
 	public Taller(String nombreActividad, Integer cupoActividad, Double valorBase) {
 		super(nombreActividad, cupoActividad);
+		if (valorBase == null || valorBase < 0) {
+			throw new IllegalArgumentException("El arancel base no puede ser nulo ni negativo");
+		}
+		
 		this.valorBase = valorBase;
 	}
 
