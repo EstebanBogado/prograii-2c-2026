@@ -1,10 +1,9 @@
 package ar.edu.unlam.pbii.congreso;
 
 public class Charla extends Actividad {
-	private Double valorBase = 0.0;
 
-	public Charla(String nombreActividad, Integer cupoActividad) {
-		super(nombreActividad, cupoActividad);
+	public Charla(String nombreActividad, Integer cupoActividad, Double valorBase) {
+		super(nombreActividad, cupoActividad, valorBase);
 	}
 
 	@Override

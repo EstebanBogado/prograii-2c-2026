@@ -1,20 +1,24 @@
 package ar.edu.unlam.pbii.congreso;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 public abstract class Actividad {
 
 	protected String nombreActividad;
 	protected Integer cupoActividad;
+	protected Double valorBase;
 	protected Double recaudacionActividad = 0.0;
-	private Set<Asistente> participantes = new HashSet<Asistente>();
+	private Map<String, Asistente> participantes = new HashMap<>();
 
-	public Actividad(String nombreActividad, Integer cupoActividad) {
+	public Actividad(String nombreActividad, Integer cupoActividad, Double valorBase) {
 		validarNombre(nombreActividad);
 		validarCupo(cupoActividad);
+		validarValorBase(valorBase);
 		this.nombreActividad = nombreActividad;
 		this.cupoActividad = cupoActividad;
+		this.valorBase = valorBase;
+
 	}
 
 	public String getNombreAcividad() {
@@ -34,16 +38,14 @@ public abstract class Actividad {
 		if (asistente.getAcreditacion() == null) {
 			throw new IllegalArgumentException("El asistente no tiene acreditación asignada");
 		}
-		if (participantes.size() >= cupoActividad) {
-			throw new CupoCompletoException("Este evento está completo");
+		if (this.participantes.containsKey(asistente.getDni())) {
+			throw new AsistenteRepetidoException("Este evento está completo");
 		}
-		for (Asistente a : participantes) {
-			if (asistente.getDni().equals(a.getDni())) {
-				throw new AsistenteRepetidoException("Este participante ya se encuentra inscripto");
-			}
+		if (this.participantes.size() >= getCupoActividad()) {
+			throw new CupoCompletoException("El evento está completo");
 		}
-		participantes.add(asistente);
-		recaudacionActividad += getCostoEntrada(asistente.getAcreditacion());
+
+		this.participantes.put(asistente.getDni(), asistente);
 	}
 
 	public void setCupoActividad(Integer cupo) {
@@ -59,10 +61,18 @@ public abstract class Actividad {
 		return this.participantes.size();
 	}
 
-	public abstract Double getCostoEntrada(Acreditacion acreditacion);
-
 	public Double getRacaudaciónActividad() {
-		return recaudacionActividad;
+		Double total = 0.0;
+		for (Asistente a : participantes.values())
+			total += getCostoEntrada(a.getAcreditacion());
+		return total;
+	}
+
+	protected void eliminarParticipante(Asistente asistente) throws AsistenteNoRegistradoException {
+		if (!participantes.containsKey(asistente.getDni()))
+			throw new AsistenteNoRegistradoException("La persona no está registrada, no se borró ningún registro");
+		participantes.remove(asistente.getDni());
+
 	}
 
 	private static void validarNombre(String nombre) {
@@ -77,15 +87,14 @@ public abstract class Actividad {
 		}
 	}
 
-	public abstract Double getArancel();
-
-	protected void eliminarParticipante(Asistente asistente) throws AsistenteNoRegistradoException {
-		for (Asistente a : participantes) {
-			if (!participantes.contains(a))
-				throw new AsistenteNoRegistradoException("La persona no está registrada, no se borró ningún registro");
-		
+	private void validarValorBase(Double valorBase) {
+		if (valorBase == null || valorBase < 0) {
+			throw new IllegalArgumentException("El valor base debe ser un número mayor o igaul a cero");
 		}
-		participantes.remove(asistente);
 	}
+
+	public abstract Double getCostoEntrada(Acreditacion acreditacion);
+
+	public abstract Double getArancel();
 
 }

@@ -14,7 +14,7 @@ public class Asistente {
 		this.dni = dni;
 		this.nombreAsistente = nombreAsistente;
 		this.apellidoAsistente = apellidoAsistente;
-		this.acreditacion = Acreditacion.GENERAL;
+		this.acreditacion = Acreditacion.GENERAL; 
 
 	}
 
@@ -37,6 +37,8 @@ public class Asistente {
 
 	public void setAcreditacion(Acreditacion acreditacion) {
 
+		if (acreditacion == null)
+			throw new IllegalArgumentException("El valor de la acreditación no puede ser nulo ni estar en blanco");
 		this.acreditacion = acreditacion;
 
 	}
