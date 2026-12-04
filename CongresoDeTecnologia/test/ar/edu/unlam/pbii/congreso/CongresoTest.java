@@ -136,18 +136,18 @@ class CongresoTest {
 		congresoTecnologico.inscribirEnActividad(asistente1, taller);
 		congresoTecnologico.inscribirEnActividad(asistente3, taller);
 
-//		assertEquals(Double.valueOf(9_000.0), taller.getRacaudaciónActividad());
+		assertEquals(Double.valueOf(9_000.0), taller.getRacaudaciónActividad());
 
 		congresoTecnologico.inscribirEnActividad(asistente4, taller);
 
-//		assertEquals(Double.valueOf(12_000.0), taller.getRacaudaciónActividad());
-//		assertThrows(CupoCompletoException.class,
-//				() -> congresoTecnologico.inscribirEnActividad(asistenteRepetido, taller));
+		assertEquals(Double.valueOf(12_000.0), taller.getRacaudaciónActividad());
+		assertThrows(CupoCompletoException.class,
+				() -> congresoTecnologico.inscribirEnActividad(asistenteRepetido, taller));
 
 		congresoTecnologico.inscribirEnActividad(asistente1, laboratorio);
 		congresoTecnologico.inscribirEnActividad(asistente4, laboratorio);
 
-//		assertEquals(Double.valueOf(15_750.0), laboratorio.getRacaudaciónActividad());
+		assertEquals(Double.valueOf(15_750.0), laboratorio.getRacaudaciónActividad());
 		assertEquals(Integer.valueOf(2), laboratorio.getCantParticipantes());
 
 		congresoTecnologico.inscribirEnActividad(asistente1, charla);
