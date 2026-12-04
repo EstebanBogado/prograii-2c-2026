@@ -301,4 +301,20 @@ class CongresoTest {
 		assertEquals("Perez", ordenados.get(2).getApellidoAsistente());
 	}
 
+	@Test
+	public void crearUnaNuevaActividadYUnaNuevaAcreditaciónYQueCalculeElValorDeLaEntrada()
+			throws AsistenteRepetidoException, CupoCompletoException, AsistenteNoRegistradoException {
+		Asistente disertante;
+
+		congresoTecnologico.registrarAsistente(disertante = new Asistente("88552233", "Mario", "Pergolini"));
+		disertante.setAcreditacion(Acreditacion.DISERTANTE);
+
+		Actividad actividad = new Disertacion("Java avanzado", 10, 10000.0); // usá la subclase que tengas
+
+		congresoTecnologico.inscribirEnActividad(disertante, actividad);
+
+		assertEquals(Integer.valueOf(1), actividad.getCantParticipantes());
+		assertEquals(Double.valueOf(11_250.0), actividad.getCostoEntrada(disertante.getAcreditacion()));
+	}
+
 }

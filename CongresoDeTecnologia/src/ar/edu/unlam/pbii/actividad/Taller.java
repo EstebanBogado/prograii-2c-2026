@@ -16,17 +16,4 @@ public class Taller extends Actividad {
 		return this.valorBase;
 	}
 
-	@Override
-	public Double getCostoEntrada(Acreditacion acreditacion) {
-		Double costoEntrada = getArancel();
-
-		if (acreditacion.equals(Acreditacion.ALUMNO))
-			return (costoEntrada * 0.50);
-
-		if (acreditacion.equals(Acreditacion.AUSPICIANTE))
-			return (costoEntrada * 0.0);
-
-		return costoEntrada;
-	}
-
 }

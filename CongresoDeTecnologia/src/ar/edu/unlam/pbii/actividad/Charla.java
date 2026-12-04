@@ -14,11 +14,4 @@ public class Charla extends Actividad {
 		return this.valorBase;
 	}
 
-	@Override
-	public Double getCostoEntrada(Acreditacion acreditacion) {
-		
-		Double costoEntrada = valorBase;
-		return costoEntrada;
-	}
-
 }
