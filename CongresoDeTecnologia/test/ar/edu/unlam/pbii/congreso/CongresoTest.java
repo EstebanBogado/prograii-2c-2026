@@ -10,8 +10,12 @@ import org.junit.jupiter.api.Test;
 
 import ar.edu.unlam.pbii.actividad.Actividad;
 import ar.edu.unlam.pbii.actividad.Charla;
+import ar.edu.unlam.pbii.actividad.Disertacion;
 import ar.edu.unlam.pbii.actividad.Laboratorio;
 import ar.edu.unlam.pbii.actividad.Taller;
+import ar.edu.unlam.pbii.excepciones.AsistenteNoRegistradoException;
+import ar.edu.unlam.pbii.excepciones.AsistenteRepetidoException;
+import ar.edu.unlam.pbii.excepciones.CupoCompletoException;
 
 class CongresoTest {
 	Congreso congresoTecnologico;

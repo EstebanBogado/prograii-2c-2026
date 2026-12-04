@@ -1,4 +1,4 @@
-package ar.edu.unlam.pbii.congreso;
+package ar.edu.unlam.pbii.excepciones;
 
 public class CupoCompletoException extends Exception {
 

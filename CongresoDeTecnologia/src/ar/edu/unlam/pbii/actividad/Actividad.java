@@ -8,9 +8,9 @@ import java.util.Map;
 
 import ar.edu.unlam.pbii.congreso.Acreditacion;
 import ar.edu.unlam.pbii.congreso.Asistente;
-import ar.edu.unlam.pbii.congreso.AsistenteNoRegistradoException;
-import ar.edu.unlam.pbii.congreso.AsistenteRepetidoException;
-import ar.edu.unlam.pbii.congreso.CupoCompletoException;
+import ar.edu.unlam.pbii.excepciones.AsistenteNoRegistradoException;
+import ar.edu.unlam.pbii.excepciones.AsistenteRepetidoException;
+import ar.edu.unlam.pbii.excepciones.CupoCompletoException;
 
 public abstract class Actividad {
 
