@@ -1,7 +1,10 @@
 package ar.edu.unlam.pbii.congreso;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import ar.edu.unlam.pbii.actividad.Actividad;
@@ -68,4 +71,13 @@ public class Congreso {
 			total += a.getRacaudaciónActividad();
 		return total;
 	}
+	
+	public List<Asistente> getParticipantesOrdenados(Comparator<Asistente> criterio) {
+		List<Asistente> lista = new ArrayList<>(this.asistentes.values());
+		lista.sort(criterio);
+		return lista;
+	}
+	
+	
+	
 }

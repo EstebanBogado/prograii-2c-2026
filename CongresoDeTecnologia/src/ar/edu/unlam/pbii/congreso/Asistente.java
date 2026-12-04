@@ -76,4 +76,10 @@ public class Asistente implements Comparable<Asistente> {
 		return resultado;
 	}
 
+	@Override
+	public String toString() {
+		return "Asistente dni= " + dni + ", nombreAsistente= " + nombreAsistente + ", apellidoAsistente= "
+				+ apellidoAsistente + ", acreditacion= " + acreditacion + "\n";
+	}
+
 }

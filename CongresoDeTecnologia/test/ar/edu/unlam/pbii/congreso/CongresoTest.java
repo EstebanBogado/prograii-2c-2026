@@ -280,4 +280,25 @@ class CongresoTest {
 		assertEquals("Perez", ordenados.get(2).getApellidoAsistente());
 	}
 
+	@Test
+	public void queLosAsistentesAlCongresoSeOrdenenPorApellidoYNombre() throws Exception {
+
+		congresoTecnologico.registrarAsistente(asistente1);
+		congresoTecnologico.registrarAsistente(asistente3);
+		congresoTecnologico.registrarAsistente(asistente4);
+		Actividad actividad = new Taller("Java avanzado", 10, 1000.0); // usá la subclase que tengas
+
+		congresoTecnologico.inscribirEnActividad(asistente1, actividad);/* Pérez */
+		congresoTecnologico.inscribirEnActividad(asistente3, actividad);/* Gómez */
+		congresoTecnologico.inscribirEnActividad(asistente4, actividad);/* González */
+
+		List<Asistente> ordenados = congresoTecnologico.getParticipantesOrdenados(
+				Comparator.comparing(Asistente::getApellidoAsistente, String.CASE_INSENSITIVE_ORDER)
+						.thenComparing(Asistente::getNombreAsistente, String.CASE_INSENSITIVE_ORDER));
+
+		assertEquals("Gomez", ordenados.get(0).getApellidoAsistente());
+		assertEquals("Gonzalez", ordenados.get(1).getApellidoAsistente());
+		assertEquals("Perez", ordenados.get(2).getApellidoAsistente());
+	}
+
 }
