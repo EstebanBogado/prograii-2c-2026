@@ -2,7 +2,7 @@ package ar.edu.unlam.pbii.congreso;
 
 import java.util.Objects;
 
-public class Asistente {
+public class Asistente implements Comparable<Asistente> {
 
 	private String dni;
 	private String nombreAsistente;
@@ -14,7 +14,7 @@ public class Asistente {
 		this.dni = dni;
 		this.nombreAsistente = nombreAsistente;
 		this.apellidoAsistente = apellidoAsistente;
-		this.acreditacion = Acreditacion.GENERAL; 
+		this.acreditacion = Acreditacion.GENERAL;
 
 	}
 
@@ -62,6 +62,18 @@ public class Asistente {
 			return false;
 		Asistente other = (Asistente) obj;
 		return Objects.equals(dni, other.dni);
+	}
+
+	@Override
+	public int compareTo(Asistente otro) {
+		int resultado = this.apellidoAsistente.compareTo(otro.apellidoAsistente);
+		if (resultado == 0) {
+			resultado = this.nombreAsistente.compareToIgnoreCase(otro.nombreAsistente);
+		}
+		if (resultado == 0) {
+			resultado = this.dni.compareToIgnoreCase(otro.dni);
+		}
+		return resultado;
 	}
 
 }

@@ -1,4 +1,4 @@
-package ar.edu.unlam.pbii.congreso;
+package ar.edu.unlam.pbii.actividad;
 
 public class Laboratorio extends Taller {
 

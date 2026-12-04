@@ -1,7 +1,16 @@
-package ar.edu.unlam.pbii.congreso;
+package ar.edu.unlam.pbii.actividad;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+
+import ar.edu.unlam.pbii.congreso.Acreditacion;
+import ar.edu.unlam.pbii.congreso.Asistente;
+import ar.edu.unlam.pbii.congreso.AsistenteNoRegistradoException;
+import ar.edu.unlam.pbii.congreso.AsistenteRepetidoException;
+import ar.edu.unlam.pbii.congreso.CupoCompletoException;
 
 public abstract class Actividad {
 
@@ -31,6 +40,14 @@ public abstract class Actividad {
 		return cupoActividad;
 	}
 
+	/**
+	 * Valida que los argumentos no sean null y que no se exceda el cupo de la
+	 * actividad, inserta el participante en la colección
+	 * 
+	 * @param asistente
+	 * @throws AsistenteRepetidoException
+	 * @throws CupoCompletoException
+	 */
 	public void inscribirParticipante(Asistente asistente) throws AsistenteRepetidoException, CupoCompletoException {
 		if (asistente == null) {
 			throw new IllegalArgumentException("El asistente no puede ser nulo");
@@ -39,7 +56,7 @@ public abstract class Actividad {
 			throw new IllegalArgumentException("El asistente no tiene acreditación asignada");
 		}
 		if (this.participantes.containsKey(asistente.getDni())) {
-			throw new AsistenteRepetidoException("Este evento está completo");
+			throw new AsistenteRepetidoException("Asistente repedito");
 		}
 		if (this.participantes.size() >= getCupoActividad()) {
 			throw new CupoCompletoException("El evento está completo");
@@ -48,6 +65,14 @@ public abstract class Actividad {
 		this.participantes.put(asistente.getDni(), asistente);
 	}
 
+	/**
+	 * Recibe un Integer y modifica la cantidprivate void validarValorBase(Double
+	 * valorBase) { if (valorBase == null || valorBase < 0) { throw new
+	 * IllegalArgumentException("El valor base debe ser un número mayor o igaul a
+	 * cero"); } }ad de personas que pueden asistir a la actividad
+	 * 
+	 * @param cupo
+	 */
 	public void setCupoActividad(Integer cupo) {
 		validarCupo(cupo);
 		if (cupo < participantes.size()) {
@@ -57,6 +82,11 @@ public abstract class Actividad {
 		this.cupoActividad = cupo;
 	}
 
+	/**
+	 * retorna un Integer indicando la cantidad de asistentes a una actividad
+	 * 
+	 * @return
+	 */
 	public Integer getCantParticipantes() {
 		return this.participantes.size();
 	}
@@ -68,32 +98,59 @@ public abstract class Actividad {
 		return total;
 	}
 
-	protected void eliminarParticipante(Asistente asistente) throws AsistenteNoRegistradoException {
+	/**
+	 * Recorre la colección de participantes a la actividad y si lo encuentra lo
+	 * elimina del listado
+	 * 
+	 * @param asistente
+	 * @throws AsistenteNoRegistradoException
+	 */
+	public void eliminarParticipante(Asistente asistente) throws AsistenteNoRegistradoException {
 		if (!participantes.containsKey(asistente.getDni()))
 			throw new AsistenteNoRegistradoException("La persona no está registrada, no se borró ningún registro");
 		participantes.remove(asistente.getDni());
 
 	}
 
+	/**
+	 * 
+	 * @param nombre
+	 */
 	private static void validarNombre(String nombre) {
 		if (nombre == null || nombre.isBlank()) {
 			throw new IllegalArgumentException("El nombre de la actividad no puede ser nulo ni vacío");
 		}
 	}
 
+	/**
+	 * 
+	 * @param cupo
+	 */
 	private static void validarCupo(Integer cupo) {
 		if (cupo == null || cupo <= 0) {
 			throw new IllegalArgumentException("El cupo debe ser un número mayor a cero");
 		}
 	}
 
+	/**
+	 * 
+	 * @param valorBase
+	 */
 	private void validarValorBase(Double valorBase) {
 		if (valorBase == null || valorBase < 0) {
 			throw new IllegalArgumentException("El valor base debe ser un número mayor o igaul a cero");
 		}
 	}
 
-	public abstract Double getCostoEntrada(Acreditacion acreditacion);
+	public List<Asistente> getParticipantesOrdenados(Comparator<Asistente> criterio) {
+		List<Asistente> lista = new ArrayList<>(this.participantes.values());
+		lista.sort(criterio);
+		return lista;
+	}
+
+	public Double getCostoEntrada(Acreditacion acreditacion) {
+		return getArancel() * acreditacion.getArancel();
+	}
 
 	public abstract Double getArancel();
 

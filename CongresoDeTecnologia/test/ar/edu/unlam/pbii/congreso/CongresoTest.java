@@ -2,8 +2,16 @@ package ar.edu.unlam.pbii.congreso;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Comparator;
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import ar.edu.unlam.pbii.actividad.Actividad;
+import ar.edu.unlam.pbii.actividad.Charla;
+import ar.edu.unlam.pbii.actividad.Laboratorio;
+import ar.edu.unlam.pbii.actividad.Taller;
 
 class CongresoTest {
 	Congreso congresoTecnologico;
@@ -16,11 +24,11 @@ class CongresoTest {
 	@BeforeEach
 	void setUp() throws Exception {
 		congresoTecnologico = new Congreso("Congreso de Tecnología");
-		asistente1 = new Asistente("12345678", "Juan", "Pérez");
-		asistenteRepetido = new Asistente("12345678", "Alberto", "Suárez");
-		asistente3 = new Asistente("23456789", "Ana", "Gómez");
-		asistente4 = new Asistente("11223344", "María", "González");
-		asistente5 = new Asistente("22334455", "Laura", "Giménez");
+		asistente1 = new Asistente("12345678", "Juan", "Perez");
+		asistenteRepetido = new Asistente("12345678", "Alberto", "Suarez");
+		asistente3 = new Asistente("23456789", "Ana", "Gomez");
+		asistente4 = new Asistente("11223344", "María", "Gonzalez");
+		asistente5 = new Asistente("22334455", "Laura", "Gimenez");
 
 	}
 
@@ -141,7 +149,7 @@ class CongresoTest {
 		congresoTecnologico.inscribirEnActividad(asistente4, taller);
 
 		assertEquals(Double.valueOf(12_000.0), taller.getRacaudaciónActividad());
-		assertThrows(CupoCompletoException.class,
+		assertThrows(AsistenteRepetidoException.class,
 				() -> congresoTecnologico.inscribirEnActividad(asistenteRepetido, taller));
 
 		congresoTecnologico.inscribirEnActividad(asistente1, laboratorio);
@@ -163,7 +171,7 @@ class CongresoTest {
 
 	@Test
 	void alCargarUnAsistenteRepetidoArrojaAsistenteRepetidoException() throws Exception, AsistenteRepetidoException {
-		asistente1.setAcreditacion(Acreditacion.GENERAL);
+
 		asistenteRepetido.setAcreditacion(Acreditacion.AUSPICIANTE);
 		congresoTecnologico.registrarAsistente(asistente1);
 
@@ -250,4 +258,26 @@ class CongresoTest {
 		assertEquals(Integer.valueOf(3), charla.getCantParticipantes());
 
 	}
+
+	@Test
+	public void queLosParticipantesSeOrdenenPorApellidoYNombre() throws Exception {
+
+		congresoTecnologico.registrarAsistente(asistente1);
+		congresoTecnologico.registrarAsistente(asistente3);
+		congresoTecnologico.registrarAsistente(asistente4);
+		Actividad actividad = new Taller("Java avanzado", 10, 1000.0); // usá la subclase que tengas
+
+		congresoTecnologico.inscribirEnActividad(asistente1, actividad);/* Pérez */
+		congresoTecnologico.inscribirEnActividad(asistente3, actividad);/* Gómez */
+		congresoTecnologico.inscribirEnActividad(asistente4, actividad);/* González */
+
+		List<Asistente> ordenados = actividad.getParticipantesOrdenados(
+				Comparator.comparing(Asistente::getApellidoAsistente, String.CASE_INSENSITIVE_ORDER)
+						.thenComparing(Asistente::getNombreAsistente, String.CASE_INSENSITIVE_ORDER));
+
+		assertEquals("Gomez", ordenados.get(0).getApellidoAsistente());
+		assertEquals("Gonzalez", ordenados.get(1).getApellidoAsistente());
+		assertEquals("Perez", ordenados.get(2).getApellidoAsistente());
+	}
+
 }

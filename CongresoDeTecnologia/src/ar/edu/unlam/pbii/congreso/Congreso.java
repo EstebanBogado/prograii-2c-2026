@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import ar.edu.unlam.pbii.actividad.Actividad;
+
 public class Congreso {
 
 	private String nombreCongreso;

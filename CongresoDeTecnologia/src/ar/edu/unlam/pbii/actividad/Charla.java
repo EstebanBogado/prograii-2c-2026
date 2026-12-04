@@ -1,4 +1,6 @@
-package ar.edu.unlam.pbii.congreso;
+package ar.edu.unlam.pbii.actividad;
+
+import ar.edu.unlam.pbii.congreso.Acreditacion;
 
 public class Charla extends Actividad {
 
