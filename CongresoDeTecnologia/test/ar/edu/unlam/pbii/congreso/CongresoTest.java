@@ -24,15 +24,17 @@ class CongresoTest {
 	Asistente asistente3;
 	Asistente asistente4;
 	Asistente asistente5;
+	Asistente asistente6;
 
 	@BeforeEach
 	void setUp() throws Exception {
 		congresoTecnologico = new Congreso("Congreso de Tecnología");
 		asistente1 = new Asistente("12345678", "Juan", "Perez");
 		asistenteRepetido = new Asistente("12345678", "Alberto", "Suarez");
-		asistente3 = new Asistente("23456789", "Ana", "Gomez");
-		asistente4 = new Asistente("11223344", "María", "Gonzalez");
+		asistente3 = new Asistente("23456789", "Ana", "Perez");
+		asistente4 = new Asistente("11223344", "Maria", "Gonzalez");
 		asistente5 = new Asistente("22334455", "Laura", "Gimenez");
+		asistente6 = new Asistente("33445566", "Roberto", "Pereyra");
 
 	}
 
@@ -96,9 +98,11 @@ class CongresoTest {
 		assertThrows(CupoCompletoException.class,
 				() -> congresoTecnologico.inscribirEnActividad(asistente3, laboratorio));
 
-		laboratorio.setCupoActividad(4);
-
-		congresoTecnologico.inscribirEnActividad(asistente3, laboratorio);
+		laboratorio.setCupoActividad(4); /*
+											 * al ampliar el cupo, automáticamente saca el primer elemento de la lista
+											 * de espera y lo registra, así hasta tanto se vacíe la lista de espera o se
+											 * agote el cupo
+											 */
 
 		assertEquals(Integer.valueOf(3), laboratorio.getCantParticipantes());
 
@@ -269,7 +273,7 @@ class CongresoTest {
 		congresoTecnologico.registrarAsistente(asistente1);
 		congresoTecnologico.registrarAsistente(asistente3);
 		congresoTecnologico.registrarAsistente(asistente4);
-		Actividad actividad = new Taller("Java avanzado", 10, 1000.0); // usá la subclase que tengas
+		Actividad actividad = new Taller("Java avanzado", 10, 1000.0);
 
 		congresoTecnologico.inscribirEnActividad(asistente1, actividad);/* Pérez */
 		congresoTecnologico.inscribirEnActividad(asistente3, actividad);/* Gómez */
@@ -279,8 +283,8 @@ class CongresoTest {
 				Comparator.comparing(Asistente::getApellidoAsistente, String.CASE_INSENSITIVE_ORDER)
 						.thenComparing(Asistente::getNombreAsistente, String.CASE_INSENSITIVE_ORDER));
 
-		assertEquals("Gomez", ordenados.get(0).getApellidoAsistente());
-		assertEquals("Gonzalez", ordenados.get(1).getApellidoAsistente());
+		assertEquals("Gonzalez", ordenados.get(0).getApellidoAsistente());
+		assertEquals("Perez", ordenados.get(1).getApellidoAsistente());
 		assertEquals("Perez", ordenados.get(2).getApellidoAsistente());
 	}
 
@@ -290,19 +294,19 @@ class CongresoTest {
 		congresoTecnologico.registrarAsistente(asistente1);
 		congresoTecnologico.registrarAsistente(asistente3);
 		congresoTecnologico.registrarAsistente(asistente4);
-		Actividad actividad = new Taller("Java avanzado", 10, 1000.0); // usá la subclase que tengas
+		Actividad actividad = new Taller("Java avanzado", 10, 1000.0);
 
 		congresoTecnologico.inscribirEnActividad(asistente1, actividad);/* Pérez */
 		congresoTecnologico.inscribirEnActividad(asistente3, actividad);/* Gómez */
 		congresoTecnologico.inscribirEnActividad(asistente4, actividad);/* González */
 
-		List<Asistente> ordenados = congresoTecnologico.getParticipantesOrdenados(
+		List<Asistente> ordenados = congresoTecnologico.getParticipantesOrdenados(// usá la subclase que tengas
 				Comparator.comparing(Asistente::getApellidoAsistente, String.CASE_INSENSITIVE_ORDER)
 						.thenComparing(Asistente::getNombreAsistente, String.CASE_INSENSITIVE_ORDER));
 
-		assertEquals("Gomez", ordenados.get(0).getApellidoAsistente());
-		assertEquals("Gonzalez", ordenados.get(1).getApellidoAsistente());
-		assertEquals("Perez", ordenados.get(2).getApellidoAsistente());
+		assertEquals("Maria", ordenados.get(0).getNombreAsistente());
+		assertEquals("Ana", ordenados.get(1).getNombreAsistente());
+		assertEquals("Juan", ordenados.get(2).getNombreAsistente());
 	}
 
 	@Test
@@ -313,7 +317,7 @@ class CongresoTest {
 		congresoTecnologico.registrarAsistente(disertante = new Asistente("88552233", "Mario", "Pergolini"));
 		disertante.setAcreditacion(Acreditacion.DISERTANTE);
 
-		Actividad actividad = new Disertacion("Java avanzado", 10, 10000.0); // usá la subclase que tengas
+		Actividad actividad = new Disertacion("Java avanzado", 10, 10000.0);
 
 		congresoTecnologico.inscribirEnActividad(disertante, actividad);
 
@@ -321,4 +325,49 @@ class CongresoTest {
 		assertEquals(Double.valueOf(11_250.0), actividad.getCostoEntrada(disertante.getAcreditacion()));
 	}
 
+	@Test
+	public void siElCupoEstaCompletoQueElParticipanteQuedeEnListaDeEspera()
+			throws AsistenteRepetidoException, CupoCompletoException, AsistenteNoRegistradoException {
+		congresoTecnologico.registrarAsistente(asistente1);
+		congresoTecnologico.registrarAsistente(asistente3);
+		congresoTecnologico.registrarAsistente(asistente4);
+		congresoTecnologico.registrarAsistente(asistente5);
+
+		Actividad actividad = new Taller("Java avanzado", 3, 1000.0);
+
+		congresoTecnologico.inscribirEnActividad(asistente1, actividad);
+		congresoTecnologico.inscribirEnActividad(asistente3, actividad);
+		congresoTecnologico.inscribirEnActividad(asistente4, actividad);
+
+		assertThrows(CupoCompletoException.class,
+				() -> congresoTecnologico.inscribirEnActividad(asistente5, actividad));
+		assertEquals(Integer.valueOf(1), actividad.getCantListaDeEspera());
+	}
+
+	@Test
+	public void siSeGeneraUnaVacanteQueSaqueAlPrimeroDeLaListaDeEsperaYLoRegistreEnLaActividad()
+			throws AsistenteRepetidoException, CupoCompletoException, AsistenteNoRegistradoException {
+		congresoTecnologico.registrarAsistente(asistente1);
+		congresoTecnologico.registrarAsistente(asistente3);
+		congresoTecnologico.registrarAsistente(asistente4);
+		congresoTecnologico.registrarAsistente(asistente5);
+		congresoTecnologico.registrarAsistente(asistente6);
+
+		Actividad actividad = new Taller("Java avanzado", 3, 1000.0);
+
+		congresoTecnologico.inscribirEnActividad(asistente1, actividad);
+		congresoTecnologico.inscribirEnActividad(asistente3, actividad);
+		congresoTecnologico.inscribirEnActividad(asistente4, actividad);
+
+		assertThrows(CupoCompletoException.class,
+				() -> congresoTecnologico.inscribirEnActividad(asistente6, actividad));
+		assertThrows(CupoCompletoException.class,
+				() -> congresoTecnologico.inscribirEnActividad(asistente5, actividad));
+
+		assertEquals(Integer.valueOf(2), actividad.getCantListaDeEspera());
+
+		actividad.setCupoActividad(5);
+		assertEquals(Integer.valueOf(0), actividad.getCantListaDeEspera());
+
+	}
 }

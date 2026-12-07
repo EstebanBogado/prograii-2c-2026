@@ -1,10 +1,12 @@
 package ar.edu.unlam.pbii.actividad;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 
 import ar.edu.unlam.pbii.congreso.Acreditacion;
 import ar.edu.unlam.pbii.congreso.Asistente;
@@ -19,6 +21,7 @@ public abstract class Actividad {
 	protected Double valorBase;
 	protected Double recaudacionActividad = 0.0;
 	private Map<String, Asistente> participantes = new HashMap<>();
+	private Queue<Asistente> listaDeEspera = new ArrayDeque<Asistente>();
 
 	public Actividad(String nombreActividad, Integer cupoActividad, Double valorBase) {
 		validarNombre(nombreActividad);
@@ -47,8 +50,10 @@ public abstract class Actividad {
 	 * @param asistente
 	 * @throws AsistenteRepetidoException
 	 * @throws CupoCompletoException
+	 * @throws AsistenteNoRegistradoException
 	 */
-	public void inscribirParticipante(Asistente asistente) throws AsistenteRepetidoException, CupoCompletoException {
+	public void inscribirParticipante(Asistente asistente)
+			throws AsistenteRepetidoException, CupoCompletoException, AsistenteNoRegistradoException {
 		if (asistente == null) {
 			throw new IllegalArgumentException("El asistente no puede ser nulo");
 		}
@@ -59,9 +64,9 @@ public abstract class Actividad {
 			throw new AsistenteRepetidoException("Asistente repedito");
 		}
 		if (this.participantes.size() >= getCupoActividad()) {
+			agregarAListaDeEspera(asistente);
 			throw new CupoCompletoException("El evento está completo");
 		}
-
 		this.participantes.put(asistente.getDni(), asistente);
 	}
 
@@ -80,6 +85,16 @@ public abstract class Actividad {
 					"El cupo no puede ser menor a la cantidad de inscriptos (" + participantes.size() + ")");
 		}
 		this.cupoActividad = cupo;
+		promoverDesdeListaDeEspera();
+	}
+
+	private void promoverDesdeListaDeEspera() {
+
+		while (participantes.size() <= getCupoActividad() && !listaDeEspera.isEmpty()) {
+			Asistente siguiente = listaDeEspera.poll();
+			participantes.put(siguiente.getDni(), siguiente);
+		}
+
 	}
 
 	/**
@@ -150,6 +165,21 @@ public abstract class Actividad {
 
 	public Double getCostoEntrada(Acreditacion acreditacion) {
 		return getArancel() * acreditacion.getArancel();
+	}
+
+	public void agregarAListaDeEspera(Asistente asistente)
+			throws AsistenteNoRegistradoException, AsistenteRepetidoException {
+		if (asistente == null)
+			throw new AsistenteNoRegistradoException("Persona no registrada");
+
+		if (participantes.containsKey(asistente.getDni()) || listaDeEspera.contains(asistente)) {
+			throw new AsistenteRepetidoException("Persona repetida");
+		}
+		listaDeEspera.add(asistente);
+	}
+
+	public Integer getCantListaDeEspera() {
+		return listaDeEspera.size();
 	}
 
 	public abstract Double getArancel();
